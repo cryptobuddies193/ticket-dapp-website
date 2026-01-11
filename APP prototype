@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventPass Prototype</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.min.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: #1e293b; padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); width: 400px; border: 1px solid #334155; }
+        
+        /* Event Selection Styling */
+        .event-box { background: #334155; padding: 15px; border-radius: 10px; margin: 10px 0; cursor: pointer; border: 2px solid transparent; transition: 0.2s; text-align: left; }
+        .event-box:hover { border-color: #38bdf8; }
+        .event-box.selected { border-color: #38bdf8; background: #3d4e63; box-shadow: 0 0 10px rgba(56, 189, 248, 0.2); }
+        
+        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; }
+        button { background: #38bdf8; color: #0f172a; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.3s; margin-top: 10px; }
+        button:hover { background: #7dd3fc; }
+        .hidden { display: none; }
+        
+        /* Fast CSS-only Spinner */
+        .spinner { border: 3px solid rgba(255, 255, 255, 0.1); border-left-color: #38bdf8; border-radius: 50%; width: 25px; height: 25px; animation: spin 0.8s linear infinite; margin: 15px auto; display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="step-1" class="card">
+        <h1 style="font-size: 1.5rem; margin-bottom: 0.5rem;">🎟️ Event Selection</h1>
+        <p style="color: #94a3b8; margin-bottom: 1.5rem;">Select your concert experience</p>
+        
+        <div class="event-box" id="ev1" onclick="selectEvent('Rock Fest 2026', '0.001 ETH', 'ev1')">
+            <div style="font-weight: bold;">🎸 Rock Fest 2026</div>
+            <div style="font-size: 0.8rem; color: #cbd5e1;">July 15 | 0.001 Sepolia ETH</div>
+        </div>
+
+        <div class="event-box" id="ev2" onclick="selectEvent('Electronic Night', '0.002 ETH', 'ev2')">
+            <div style="font-weight: bold;">🎧 Electronic Night</div>
+            <div style="font-size: 0.8rem; color: #cbd5e1;">August 20 | 0.002 Sepolia ETH</div>
+        </div>
+
+        <button id="nextBtn" onclick="goToStep(2)" style="display:none; margin-top: 20px;">Continue to Checkout</button>
+    </div>
+
+    <div id="step-2" class="card hidden">
+        <h1>Checkout</h1>
+        <p style="font-size: 0.9rem; color: #38bdf8;">Ticket: <span id="displayEvent"></span></p>
+        
+        <input type="text" id="userName" placeholder="Full Name" required>
+        <input type="email" id="userEmail" placeholder="Email Address" required>
+        
+        <div id="loading-spinner" class="spinner"></div>
+        <button id="buyBtn" onclick="simulatePurchase()">Complete Purchase</button>
+        <p onclick="goToStep(1)" style="font-size: 11px; cursor: pointer; margin-top: 15px; text-decoration: underline; color: #94a3b8;">Change Event</p>
+    </div>
+
+    <div id="step-3" class="card hidden">
+        <h1 style="color: #4ade80;">Success!</h1>
+        <p id="congratsMsg" style="font-size: 0.9rem;"></p>
+        
+        <div style="background: #0f172a; padding: 20px; border-radius: 10px; margin: 20px 0; text-align: left; border: 1px dashed #38bdf8;">
+            <div style="font-size: 0.7rem; color: #38bdf8; text-transform: uppercase; letter-spacing: 1px;">Official Ticket</div>
+            <div id="ticketEvent" style="font-weight: bold; font-size: 1.1rem; margin-top: 5px;"></div>
+            <div id="ticketUser" style="font-size: 0.9rem; margin-top: 5px;"></div>
+            <div id="mockHash" style="font-size: 0.6rem; color: #64748b; margin-top: 15px; word-break: break-all;"></div>
+        </div>
+        
+        <button onclick="window.location.reload()">Start New Booking</button>
+    </div>
+
+<script>
+    let chosenEvent = "";
+    let chosenPrice = "";
+
+    function selectEvent(name, price, id) {
+        chosenEvent = name;
+        chosenPrice = price;
+        document.querySelectorAll('.event-box').forEach(box => box.classList.remove('selected'));
+        document.getElementById(id).classList.add('selected');
+        document.getElementById("nextBtn").style.display = "block";
+        document.getElementById("displayEvent").innerText = name;
+    }
+
+    function goToStep(stepNumber) {
+        document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+        document.getElementById("step-" + stepNumber).classList.remove("hidden");
+    }
+
+    function simulatePurchase() {
+        const name = document.getElementById("userName").value;
+        if (!name) return alert("Please enter your name");
+
+        const btn = document.getElementById("buyBtn");
+        const spinner = document.getElementById("loading-spinner");
+        
+        btn.style.display = "none";
+        spinner.style.display = "block";
+
+        // Simulated Blockchain processing time (1.5 seconds)
+        setTimeout(() => {
+            document.getElementById("congratsMsg").innerText = `Your pass for ${chosenEvent} is confirmed.`;
+            document.getElementById("ticketEvent").innerText = chosenEvent;
+            document.getElementById("ticketUser").innerText = "Holder: " + name;
+            document.getElementById("mockHash").innerText = "SIMULATED_TX: 0x" + Math.random().toString(16).toUpperCase().slice(2, 18);
+            goToStep(3);
+        }, 1500);
+    }
+</script>
+</body>
+</html>
